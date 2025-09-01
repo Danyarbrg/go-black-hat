@@ -21,24 +21,24 @@ func workers(ports, results chan int) {
 
 func main() {
 	ports := make(chan int, 100)
-	results := make(chan int)
+	results := make(chan int, 15000)
 	var openPorts []int
 	for i := 0; i < cap(ports); i++ {
 		go workers(ports, results)
 	}
 	go func() {
-		for i := 1; i < 1025; i++ {
+		for i := 1; i < 15000; i++ {
 			ports <-i
 		}
+		close(ports)
 	}()
-	for i := 0; i < 1025; i++ {
+	for i := 1; i < 15000; i++ {
 		port := <-results
 		if port != 0 {
 			openPorts = append(openPorts, port)
 		}
 	}
-	close(ports)
-	close(results)
+
 	sort.Ints(openPorts)
 	for _, port := range openPorts {
 		fmt.Printf("Successfully connected to port: %d\n", port)
